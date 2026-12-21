@@ -2,9 +2,16 @@
 
 This file provides guidance to AI coding agents working with code in this repository.
 
-## Design principle
+## Design principles
 
-This library is an extension of JUnit, and should feel as familiar as possible to users of its standard annotations. When in doubt about naming, defaults or behaviour, do what JUnit's `@CsvSource` does.
+- **Familiar to JUnit users.** This library is an extension of JUnit, and should feel as close as possible to its standard annotations. When in doubt about naming, defaults or behaviour, do what JUnit's `@CsvSource` does.
+- **No external dependencies.** JUnit is the only dependency the library may have; don't add others to the `junit5-formatted-source` module. Test-only libraries such as AssertJ belong in `junit5-formatted-source-tests`.
+- **Readability first.** Test cases should read like a specification. The input line doubles as the test case name.
+- **Support the oldest practical versions.** Java 11 and JUnit 5.8.0 are compatibility promises to users, not leftovers. `junit.jupiter.version` is deliberately pinned to the oldest supported version (Dependabot ignores it): don't bump it or use newer JUnit APIs.
+- **Small public API.** Only the two annotations are public. Keep new classes package-private.
+- **Leave type conversion to JUnit.** The library only extracts strings; JUnit's implicit argument conversion does the rest.
+- **Fail on invalid input.** Invalid formats and lines that don't match the format must throw, never be skipped silently.
+- **Semantic versioning.** Releases follow it, so consider whether a change is breaking for users.
 
 ## Commands
 
@@ -33,7 +40,7 @@ Building requires JDK 17+ (CI uses 21). There is no separate lint step.
 
 ## Architecture
 
-The public API is two annotations, `@FormattedSource` (a plain argument source to combine with `@ParameterizedTest`) and `@FormattedSourceTest` (which includes `@ParameterizedTest` and names test cases automatically). Everything else is package-private. Each annotation has its own `ArgumentsProvider`, and both run the same pipeline:
+The public API is two annotations, `@FormattedSource` (a plain argument source to combine with `@ParameterizedTest`) and `@FormattedSourceTest` (which includes `@ParameterizedTest` and names test cases automatically). Each annotation has its own `ArgumentsProvider`, and both run the same pipeline:
 
 1. `FormattedSourceData.from(annotation)` normalizes either annotation into a common value object.
 2. `FormatAnalyzers.from(data)` picks a `FormatAnalyzer`: indexed (`{0}`, `{1}`; the default) or positional (when `argumentPlaceholder` is set).
@@ -41,19 +48,21 @@ The public API is two annotations, `@FormattedSource` (a plain argument source t
 4. `ArgumentsExtractor` matches each line against that regex and post-processes the values: strip whitespace, unquoted empty to `null`, unquote, `nullValues`, `emptyValue`. The order of these steps matters.
 5. `RawArgumentsProcessor` is the only difference between the two providers: `passThrough()` for `@FormattedSource`, `testCaseName()` for `@FormattedSourceTest`. The latter wraps the first argument in JUnit's `Named` with the whole input line, which `@ParameterizedTest(name = "{0}")` then displays.
 
-Values stay strings throughout; type conversion is left to JUnit's implicit argument conversion.
-
 Behaviour that is easy to miss:
 
+- With indexed placeholders, a format with n arguments must use each of `{0}` to `{n-1}` exactly once, in any order. Gaps and repeats are rejected.
 - A test method may have more parameters than the format has arguments, so that JUnit can inject extras such as `TestInfo`.
 - Argument groups are greedy (`.*`), so a line whose values contain the separator text may split in an unexpected place.
 - Only one of `lines` and `textBlock` should be provided. This isn't validated: if both are set, `lines` is ignored.
+- `nullValues` applies to quoted values too.
+- Quotes are removed only if they are the first and last characters of the value. With `ignoreLeadingAndTrailingWhitespace = false`, whitespace around a quoted value therefore keeps its quotes in place.
 
-## Constraints
+## Conventions
 
 - The two annotations must keep identical attributes. Adding or changing one means updating both annotations (with Javadoc), both `FormattedSourceData.from` overloads, the integration tests and `docs/user-guide.md`.
+- New attributes need a default that preserves existing behaviour, stated in the Javadoc.
+- JPMS support is part of the product. Keep the module name `com.mikemybytes.junit5.formatted` stable, and update `module-info.java` when packages change.
+- Use `Preconditions.require` with a message for user errors (`IllegalArgumentException`), and without one for internal checks (`IllegalStateException`).
 - Integration tests come in four parallel classes: each annotation × indexed/positional placeholders. Cover new behaviour in all that apply.
-- `junit.jupiter.version` is deliberately pinned to 5.8.0, the oldest supported version (Dependabot ignores it). Don't bump it or use newer JUnit APIs.
-- JUnit is the library's only dependency; don't add others.
 - Quote characters intentionally can't be escaped; users pick another `quoteCharacter` instead. Braces in the format string can't currently be escaped either; the alternative is `argumentPlaceholder`.
-- Commit messages follow Conventional Commits (`fix:`, `docs:`, `chore:`, `build:`, ...); JReleaser generates the release changelog from them.
+- Commit messages follow Conventional Commits (`fix:`, `docs:`, `chore:`, `build:`, ...); JReleaser generates the release changelog from them. If there is a related issue, put its number after the type: `feat: #25 Support positional argument placeholders`.
