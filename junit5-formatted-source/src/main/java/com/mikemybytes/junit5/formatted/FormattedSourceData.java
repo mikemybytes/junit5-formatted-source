@@ -69,7 +69,9 @@ class FormattedSourceData {
 
     private static List<String> extractLines(String[] lines, String textBlock) {
         if (!textBlock.isEmpty()) {
-            return textBlock.lines().collect(Collectors.toList());
+            return textBlock.lines()
+                    .filter(line -> !line.isBlank())
+                    .collect(Collectors.toList());
         } else {
             return toList(lines);
         }
