@@ -85,6 +85,19 @@ class FormattedSourcePositionalPlaceholdersTest {
         assertThat(argument).isEmpty();
     }
 
+    @ParameterizedTest(name = "{0} - {1}")
+    @FormattedSource(format = "? - ?", argumentPlaceholder = "?", textBlock = """
+
+            a - b
+
+            c - d
+               \s
+            """)
+    void ignoresBlankLinesInTextBlock(String a, String b) {
+        assertThat(a).isIn("a", "c");
+        assertThat(b).isIn("b", "d");
+    }
+
     @ParameterizedTest(name = "start {0} -> {1} => {2} > {3} end")
     @FormattedSource(format = "start ? -> ? => ? > ? end", argumentPlaceholder = "?", textBlock = """
             start a  ->      'b'      =>  c >   '   d ' end

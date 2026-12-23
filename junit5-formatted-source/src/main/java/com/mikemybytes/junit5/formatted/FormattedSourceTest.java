@@ -73,6 +73,8 @@ public @interface FormattedSourceTest {
      * separate test case of the {@link org.junit.jupiter.params.ParameterizedTest}. Lines must not contain newline
      * characters like {@code \n}.
      *
+     * <p>Blank lines are ignored.</p>
+     *
      * <p>When running on Java version less than 15, using {@link #lines} is recommended instead.</p>
      *
      * <p>Defaults to an empty string. Note: the test case input must be supplied either via {@link #lines()} or
