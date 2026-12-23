@@ -91,7 +91,7 @@ class FormattedSourceIndexedPlaceholdersTest {
             a - b
 
             c - d
-               
+               \s
             """)
     void ignoresBlankLinesInTextBlock(String a, String b) {
         assertThat(a).isIn("a", "c");
