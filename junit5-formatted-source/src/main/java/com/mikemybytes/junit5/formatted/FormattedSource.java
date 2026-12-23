@@ -33,7 +33,7 @@ public @interface FormattedSource {
      * of the {@link org.junit.jupiter.params.ParameterizedTest}. Lines must not contain newline characters like
      * {@code \n}.
      *
-     * <p>Defaults to an empty string. Note: the test case input must be supplied either via {@link #lines()} or
+     * <p>Defaults to an empty array. Note: the test case input must be supplied either via {@link #lines()} or
      * {@link #textBlock()}.</p>
      *
      * @return Test case input represented as lines in the defined format.
