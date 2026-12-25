@@ -158,6 +158,9 @@ void verifySomething(String str, int num) { .. }
 ```
 As you can see, all types of parameters could be quoted - not only the string ones.
 
+Quotes are removed only when they surround the whole value. A value consisting of a single quote character is passed
+as is.
+
 You can change the character used for quoting using `quoteCharacter` parameter:
 ```java
 @FormattedSourceTest(

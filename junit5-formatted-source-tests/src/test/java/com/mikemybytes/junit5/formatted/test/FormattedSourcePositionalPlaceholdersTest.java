@@ -85,6 +85,26 @@ class FormattedSourcePositionalPlaceholdersTest {
         assertThat(argument).isEmpty();
     }
 
+    @ParameterizedTest(name = "a: {0}, b: {1}, c: {2}, d: {3}")
+    @FormattedSource(format = "a: ?, b: ?, c: ?, d: ?", argumentPlaceholder = "?", lines = {
+            "a: ', b:   '  , c: ''', d: 'foo"
+    })
+    void preservesUnmatchedQuoteCharacter(String a, String b, String c, String d) {
+        assertThat(a).isEqualTo("'");
+        assertThat(b).isEqualTo("'");
+        assertThat(c).isEqualTo("'");
+        assertThat(d).isEqualTo("'foo");
+    }
+
+    @ParameterizedTest(name = "a: {0}, b: {1}")
+    @FormattedSource(format = "a: ?, b: ?", argumentPlaceholder = "?", quoteCharacter = '*', lines = {
+            "a: *, b: '"
+    })
+    void preservesUnmatchedCustomQuoteCharacter(String a, String b) {
+        assertThat(a).isEqualTo("*");
+        assertThat(b).isEqualTo("'");
+    }
+
     @ParameterizedTest(name = "{0} - {1}")
     @FormattedSource(format = "? - ?", argumentPlaceholder = "?", textBlock = """
 

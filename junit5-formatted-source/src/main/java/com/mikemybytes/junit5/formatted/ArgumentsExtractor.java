@@ -57,7 +57,7 @@ class ArgumentsExtractor {
         }
 
         String quote = "" + sourceData.getQuoteCharacter();
-        if (value.startsWith(quote) && value.endsWith(quote)) {
+        if (value.length() > 1 && value.startsWith(quote) && value.endsWith(quote)) {
             value = value.substring(1, value.length() - 1);
         }
 
