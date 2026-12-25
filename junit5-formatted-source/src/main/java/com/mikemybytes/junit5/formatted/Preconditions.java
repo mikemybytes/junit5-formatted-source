@@ -12,7 +12,7 @@ final class Preconditions {
     }
 
     /**
-     * Requires a given boolean condition to be true. Throws {@link IllegalArgumentException} otherwise.
+     * Requires a given boolean condition to be true. Throws {@link IllegalStateException} otherwise.
      *
      * @param condition Evaluated boolean condition.
      */

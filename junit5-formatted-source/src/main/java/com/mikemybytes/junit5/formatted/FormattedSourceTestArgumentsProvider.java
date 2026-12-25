@@ -10,7 +10,7 @@ import java.util.stream.Stream;
 import static com.mikemybytes.junit5.formatted.Preconditions.require;
 
 /**
- * {@code FormattedSourceArgumentsProvider} is an {@link ArgumentsProvider} implementation capable of extracting
+ * {@code FormattedSourceTestArgumentsProvider} is an {@link ArgumentsProvider} implementation capable of extracting
  * argument values from {@link FormattedSourceTest} annotation.
  */
 class FormattedSourceTestArgumentsProvider implements ArgumentsProvider, AnnotationConsumer<FormattedSourceTest> {

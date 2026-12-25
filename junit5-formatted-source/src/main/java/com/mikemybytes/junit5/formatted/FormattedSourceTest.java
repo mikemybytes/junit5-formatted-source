@@ -32,6 +32,9 @@ import java.lang.annotation.*;
  * }
  * </pre>
  * Please note, that in both cases test cases names will be (respectively): {@code 3 + 4 = 7} and {@code 7 + 1 = 8}.
+ * The names can differ in general: {@code @FormattedSourceTest} uses the original input line as the test case name,
+ * while {@code @ParameterizedTest(name = "...")} renders the processed argument values (e.g. with surrounding
+ * whitespace and quotes removed).
  *
  * <p>As JUnit 5 {@link ParameterizedTest} doesn't allow to wrap {@link org.junit.jupiter.params.provider.Arguments}
  * with {@link org.junit.jupiter.api.Named}, the value of the first argument (the only one that always has to be present)
@@ -61,7 +64,7 @@ public @interface FormattedSourceTest {
      * of the {@link org.junit.jupiter.params.ParameterizedTest}. Lines must not contain newline characters like
      * {@code \n}.
      *
-     * <p>Defaults to an empty string. Note: the test case input must be supplied either via {@link #lines()} or
+     * <p>Defaults to an empty array. Note: the test case input must be supplied either via {@link #lines()} or
      * {@link #textBlock()}.</p>
      *
      * @return Test case input represented as lines in the defined format.

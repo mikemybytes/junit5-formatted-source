@@ -54,6 +54,10 @@ calculatesSum(int, int, int) ✔
 **Both `@FormattedSource` and `@FormattedSourceTest` share all their properties**. This means you can always turn one
 into another, depending on the use case.
 
+The generated test case names can differ between the two. `@FormattedSourceTest` uses the original input line
+(e.g. `'foo'   maps to 'bar'`) as the test case name, while `@ParameterizedTest(name = "{0} maps to {1}")` renders the
+processed argument values (e.g. `foo maps to bar`).
+
 Unless you really need additional control (e.g. to further customize the displayed test execution output), 
 `@FormattedSourceTest` should be preferred over `@FormattedSource`.
 

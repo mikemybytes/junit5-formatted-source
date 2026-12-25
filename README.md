@@ -137,7 +137,9 @@ class DurationEncodingTest {
 }
 ```
 
-The equivalent `@FormattedSourceTest` simply results in a less verbose code:
+The equivalent `@FormattedSourceTest` simply results in a less verbose code (note that it uses the original input line
+as the test case name, which can differ from the name rendered from processed argument values, e.g. when the line
+contains quotes or extra whitespace):
 ```java
 class DurationEncodingShorterTest {
     
