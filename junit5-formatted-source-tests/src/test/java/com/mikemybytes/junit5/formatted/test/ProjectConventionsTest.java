@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Enforces the project conventions that can be checked automatically. See {@code AGENTS.md} for the complete list.
  */
-class ArchitectureTest {
+class ProjectConventionsTest {
 
     private static final String LIBRARY_PACKAGE = "com.mikemybytes.junit5.formatted";
 
