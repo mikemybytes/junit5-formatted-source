@@ -5,7 +5,7 @@ This file provides guidance to AI coding agents working with code in this reposi
 ## Design principles
 
 - **Familiar to JUnit users.** This library is an extension of JUnit, and should feel as close as possible to its standard annotations. When in doubt about naming, defaults or behaviour, do what JUnit's `@CsvSource` does.
-- **No external dependencies.** JUnit is the only dependency the library may have; don't add others to the `junit5-formatted-source` module. Test-only libraries such as AssertJ belong in `junit5-formatted-source-tests`.
+- **No external dependencies.** JUnit is the only dependency the library may have; don't add others to the `junit5-formatted-source` module (the build rejects them, whatever their scope). Test-only libraries such as AssertJ belong in `junit5-formatted-source-tests`.
 - **Readability first.** Test cases should read like a specification. The input line doubles as the test case name.
 - **Support the oldest practical versions.** Java 11 and JUnit 5.8.0 are compatibility promises to users, not leftovers. `junit.jupiter.version` is deliberately pinned to the oldest supported version (Dependabot ignores it): don't bump it or use newer JUnit APIs.
 - **Small public API.** Only the two annotations are public. Keep new classes package-private.
@@ -36,7 +36,7 @@ Building requires JDK 17+ (CI uses 21). There is no separate lint step.
 ## Modules
 
 - `junit5-formatted-source`: the published library. Compiled with `release 11`, so no newer language features or APIs (records, text blocks, `Stream.toList()`), including in its unit tests. These cover the format analyzers only and use JUnit assertions (AssertJ is available only in the other module).
-- `junit5-formatted-source-tests`: integration tests that use the annotations as a library consumer would, from a separate JPMS module. Compiled for Java 17, so text blocks are fine here. It has `pom` packaging, with the compiler and surefire test goals bound explicitly.
+- `junit5-formatted-source-tests`: integration tests that use the annotations as a library consumer would, from a separate JPMS module. Also holds `ProjectConventionsTest`, which checks the project conventions. Compiled for Java 17, so text blocks are fine here. It has `pom` packaging, with the compiler and surefire test goals bound explicitly.
 
 ## Architecture
 
@@ -59,7 +59,7 @@ Behaviour that is easy to miss:
 
 ## Conventions
 
-`ProjectConventionsTest` (in `junit5-formatted-source-tests`) enforces the conventions that can be checked automatically, and its failure messages explain the reasons. When a convention changes, update the test and this file together. Never weaken a rule just to make the build pass.
+`ProjectConventionsTest` (in `junit5-formatted-source-tests`) enforces some of these conventions, and its failure messages explain the reasons. A passing build doesn't mean that all of them are followed. When a convention changes, update the test and this file together. Never weaken a rule just to make the build pass.
 
 - The two annotations must keep identical attributes. Adding or changing one means updating both annotations (with Javadoc), both `FormattedSourceData.from` overloads, the integration tests and `docs/user-guide.md`.
 - New attributes need a default that preserves existing behaviour, stated in the Javadoc.
