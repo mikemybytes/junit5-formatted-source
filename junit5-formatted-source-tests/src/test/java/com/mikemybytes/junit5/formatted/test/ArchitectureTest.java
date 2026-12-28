@@ -4,7 +4,9 @@ import com.mikemybytes.junit5.formatted.FormattedSource;
 import com.mikemybytes.junit5.formatted.FormattedSourceTest;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.lang.ArchRule;
 import org.junit.jupiter.api.Test;
+import org.junit.platform.commons.annotation.Testable;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
@@ -14,6 +16,7 @@ import java.util.TreeMap;
 
 import static com.tngtech.archunit.base.DescribedPredicate.describe;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -86,6 +89,19 @@ class ArchitectureTest {
                 .as("@FormattedSourceTest and @FormattedSource must have the same attributes (name, type and default):"
                         + " change both annotations, and both FormattedSourceData.from methods")
                 .isEqualTo(attributesOf(FormattedSource.class));
+    }
+
+    @Test
+    void testNamesDescribeActualBehaviour() {
+        ArchRule rule = methods()
+                .that().areMetaAnnotatedWith(Testable.class)
+                .should().haveNameNotMatching("should([^a-z].*)?")
+                .because("tests state how the system works, not how it should work:"
+                        + " prefer 'supportsEmptyValues' over 'shouldSupportEmptyValues'");
+
+        // checked separately, as a rule fails when there is nothing to check
+        rule.check(new ClassFileImporter().importPath("target/test-classes"));
+        rule.check(new ClassFileImporter().importPath("../junit5-formatted-source/target/test-classes"));
     }
 
     private static Map<String, String> attributesOf(Class<? extends Annotation> annotation) {

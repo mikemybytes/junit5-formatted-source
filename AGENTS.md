@@ -66,5 +66,6 @@ Behaviour that is easy to miss:
 - JPMS support is part of the product. Keep the module name `com.mikemybytes.junit5.formatted` stable, and update `module-info.java` when packages change.
 - Use `Preconditions.require` with a message for user errors (`IllegalArgumentException`), and without one for internal checks (`IllegalStateException`).
 - Integration tests come in four parallel classes: each annotation × indexed/positional placeholders. Cover new behaviour in all that apply.
+- Test names state how the system works, not how it should work, so they never start with `should`: `supportsEmptyValues`, not `shouldSupportEmptyValues`.
 - Quote characters intentionally can't be escaped; users pick another `quoteCharacter` instead. Braces in the format string can't currently be escaped either; the alternative is `argumentPlaceholder`.
 - Commit messages follow Conventional Commits (`fix:`, `docs:`, `chore:`, `build:`, ...); JReleaser generates the release changelog from them. If there is a related issue, put its number after the type: `feat: #25 Support positional argument placeholders`.
