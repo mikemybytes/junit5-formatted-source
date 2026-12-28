@@ -46,6 +46,7 @@
         <junit.jupiter.version>5.8.0</junit.jupiter.version>
 
         <assertj.version>3.27.7</assertj.version>
+        <archunit.version>1.5.1</archunit.version>
 
         <!-- Maven plugins -->
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
@@ -258,6 +259,12 @@
                 <groupId>org.assertj</groupId>
                 <artifactId>assertj-core</artifactId>
                 <version>${assertj.version}</version>
+            </dependency>
+            <!-- Core only: archunit-junit5 would bring its own test engine and JUnit Platform version -->
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit</artifactId>
+                <version>${archunit.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

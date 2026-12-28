@@ -59,6 +59,8 @@ Behaviour that is easy to miss:
 
 ## Conventions
 
+`ArchitectureTest` (in `junit5-formatted-source-tests`) enforces the conventions that can be checked automatically, and its failure messages explain the reasons. When a convention changes, update the test and this file together. Never weaken a rule just to make the build pass.
+
 - The two annotations must keep identical attributes. Adding or changing one means updating both annotations (with Javadoc), both `FormattedSourceData.from` overloads, the integration tests and `docs/user-guide.md`.
 - New attributes need a default that preserves existing behaviour, stated in the Javadoc.
 - JPMS support is part of the product. Keep the module name `com.mikemybytes.junit5.formatted` stable, and update `module-info.java` when packages change.
