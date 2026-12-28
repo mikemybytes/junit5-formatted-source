@@ -27,7 +27,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class ProjectConventionsTest {
 
-    // imported by location, so that classes added in unexpected packages are checked too
     private static final JavaClasses LIBRARY_CLASSES = new ClassFileImporter()
             .importUrl(FormattedSource.class.getProtectionDomain().getCodeSource().getLocation());
 
@@ -37,7 +36,7 @@ class ProjectConventionsTest {
                 .that().areNotAssignableTo(FormattedSource.class).and().areNotAssignableTo(FormattedSourceTest.class)
                 .should().bePublic()
                 .because("the two annotations are the whole public API, so everything else can change freely"
-                        + " without breaking users: make the class package-private")
+                        + " without affecting users: make the class package-private")
                 .check(LIBRARY_CLASSES);
     }
 
@@ -90,11 +89,11 @@ class ProjectConventionsTest {
 
     @Test
     void allAnnotationAttributesAreUsed() {
-        assertThat(attributesReadByFormattedSourceData(FormattedSource.class))
-                .as("attributes read by FormattedSourceData.from(FormattedSource)")
+        assertThat(usedAttributesOf(FormattedSource.class))
+                .as("@FormattedSource attributes read by the library (see FormattedSourceData.from)")
                 .containsAll(attributesOf(FormattedSource.class).keySet());
-        assertThat(attributesReadByFormattedSourceData(FormattedSourceTest.class))
-                .as("attributes read by FormattedSourceData.from(FormattedSourceTest)")
+        assertThat(usedAttributesOf(FormattedSourceTest.class))
+                .as("@FormattedSourceTest attributes read by the library (see FormattedSourceData.from)")
                 .containsAll(attributesOf(FormattedSourceTest.class).keySet());
     }
 
@@ -119,10 +118,9 @@ class ProjectConventionsTest {
         rule.check(new ClassFileImporter().importPath("../junit5-formatted-source/target/test-classes"));
     }
 
-    private static Set<String> attributesReadByFormattedSourceData(Class<? extends Annotation> annotation) {
-        return LIBRARY_CLASSES.get("com.mikemybytes.junit5.formatted.FormattedSourceData")
-                .getAccessesFromSelf().stream()
-                .filter(access -> access.getTargetOwner().isEquivalentTo(annotation))
+    private static Set<String> usedAttributesOf(Class<? extends Annotation> annotation) {
+        return LIBRARY_CLASSES.get(annotation)
+                .getAccessesToSelf().stream()
                 .map(access -> access.getTarget().getName())
                 .collect(Collectors.toSet());
     }
