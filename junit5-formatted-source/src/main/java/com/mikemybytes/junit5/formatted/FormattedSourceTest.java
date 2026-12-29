@@ -65,7 +65,7 @@ public @interface FormattedSourceTest {
      * {@code \n}.
      *
      * <p>Defaults to an empty array. Note: the test case input must be supplied either via {@link #lines()} or
-     * {@link #textBlock()}.</p>
+     * {@link #textBlock()}, but not both.</p>
      *
      * @return Test case input represented as lines in the defined format.
      */
@@ -81,7 +81,7 @@ public @interface FormattedSourceTest {
      * <p>When running on Java version less than 15, using {@link #lines} is recommended instead.</p>
      *
      * <p>Defaults to an empty string. Note: the test case input must be supplied either via {@link #lines()} or
-     * {@link #textBlock()}.</p>
+     * {@link #textBlock()}, but not both.</p>
      *
      * @return Test case input represented as a single Java Text Block.
      */

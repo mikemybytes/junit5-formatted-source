@@ -3,6 +3,8 @@ package com.mikemybytes.junit5.formatted;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.mikemybytes.junit5.formatted.Preconditions.require;
+
 /**
  * Shared container for parameter values of both {@link FormattedSource} and {@link FormattedSourceTest} annotations.
  * Represents specific test configuration without any processing (raw values).
@@ -68,6 +70,10 @@ class FormattedSourceData {
     }
 
     private static List<String> extractLines(String[] lines, String textBlock) {
+        require(
+                lines.length == 0 || textBlock.isEmpty(),
+                "Test cases must be provided with either `lines` or `textBlock` but not both"
+        );
         if (!textBlock.isEmpty()) {
             return textBlock.lines()
                     .filter(line -> !line.isBlank())
