@@ -32,6 +32,7 @@ class FormattedSourceTestArgumentsProvider implements ArgumentsProvider, Annotat
         var processor = new ArgumentsExtractor(sourceData, specification, RawArgumentsProcessor.testCaseName());
         return sourceData.getLines()
                 .stream()
+                .filter(line -> !processor.isCommentLine(line))
                 .map(processor::extract);
     }
 }

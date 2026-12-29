@@ -105,7 +105,7 @@ param:
 void calculatesSum(int a, int b, int sum) { .. }
 ```
 
-Both approaches (`lines` and `textBlock`) are functionally equivalent and mutually exclusive. Setting both results in an error. When using `textBlock`, blank lines are ignored.
+Both approaches (`lines` and `textBlock`) are functionally equivalent and mutually exclusive. Setting both results in an error. When using `textBlock`, blank lines are ignored. Lines starting with `#` that do not match the format are treated as comments and ignored, so that formats and argument values can still start with `#`.
 
 Similarly to other argument sources like `@ValueSource` or `@CsvSource`, standard [implicit argument conversions](https://junit.org/junit5/docs/current/user-guide/#writing-tests-parameterized-tests-argument-conversion)
 are fully supported. This means you're not limited only to numbers and strings as the argument values:

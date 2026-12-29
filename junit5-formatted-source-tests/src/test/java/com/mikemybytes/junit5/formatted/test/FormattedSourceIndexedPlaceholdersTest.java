@@ -149,4 +149,33 @@ class FormattedSourceIndexedPlaceholdersTest {
         assertThat(a).isEqualTo("EMPTY");
     }
 
+    @ParameterizedTest
+    @FormattedSource(format = "{0} - {1}", textBlock = """
+            # comment
+            a - b
+            # another comment
+            """)
+    void ignoresCommentLinesInTextBlock(String a, String b) {
+        assertThat(a).isEqualTo("a");
+        assertThat(b).isEqualTo("b");
+    }
+
+    @ParameterizedTest
+    @FormattedSource(format = "{0} - {1}", textBlock = """
+            #a - b
+            """)
+    void supportsArgumentsStartingWithHashInTextBlock(String a, String b) {
+        assertThat(a).isEqualTo("#a");
+        assertThat(b).isEqualTo("b");
+    }
+
+    @ParameterizedTest
+    @FormattedSource(format = "# {0} - {1}", textBlock = """
+            # a - b
+            """)
+    void supportsFormatStartingWithHashInTextBlock(String a, String b) {
+        assertThat(a).isEqualTo("a");
+        assertThat(b).isEqualTo("b");
+    }
+
 }

@@ -43,6 +43,11 @@ class FormattedSourceData {
      */
     private final String emptyValue;
 
+    /**
+     * Defines whether the test case input was provided as a text block.
+     */
+    private final boolean textBlock;
+
     static FormattedSourceData from(FormattedSource annotation) {
         List<String> lines = extractLines(annotation.lines(), annotation.textBlock());
         return new FormattedSourceData(
@@ -52,7 +57,8 @@ class FormattedSourceData {
                 annotation.argumentPlaceholder(),
                 annotation.ignoreLeadingAndTrailingWhitespace(),
                 toSet(annotation.nullValues()),
-                annotation.emptyValue()
+                annotation.emptyValue(),
+                !annotation.textBlock().isEmpty()
         );
     }
 
@@ -65,7 +71,8 @@ class FormattedSourceData {
                 annotation.argumentPlaceholder(),
                 annotation.ignoreLeadingAndTrailingWhitespace(),
                 toSet(annotation.nullValues()),
-                annotation.emptyValue()
+                annotation.emptyValue(),
+                !annotation.textBlock().isEmpty()
         );
     }
 
@@ -98,7 +105,8 @@ class FormattedSourceData {
             String argumentPlaceholder,
             boolean ignoreWhitespaces,
             Set<String> nullValues,
-            String emptyValue) {
+            String emptyValue,
+            boolean textBlock) {
         this.formatString = formatString;
         this.lines = lines;
         this.quoteCharacter = quoteCharacter;
@@ -106,6 +114,7 @@ class FormattedSourceData {
         this.ignoreWhitespaces = ignoreWhitespaces;
         this.nullValues = nullValues;
         this.emptyValue = emptyValue;
+        this.textBlock = textBlock;
     }
 
     String getFormatString() {
@@ -137,5 +146,9 @@ class FormattedSourceData {
 
     public String getEmptyValue() {
         return emptyValue;
+    }
+
+    boolean isTextBlock() {
+        return textBlock;
     }
 }
