@@ -2,6 +2,11 @@
 
 This file provides guidance to AI coding agents working with code in this repository.
 
+## Before opening a pull request
+
+- Run the full build with `./mvnw clean verify` and make sure it passes. CI runs the same build, including the checks of the project conventions.
+- Update every part of this file that your change makes outdated, in the same pull request. Do the same for `README.md` and `docs/user-guide.md` when the change affects users.
+
 ## Design principles
 
 - **Familiar to JUnit users.** This library is an extension of JUnit, and should feel as close as possible to its standard annotations. When in doubt about naming, defaults or behaviour, do what JUnit's `@CsvSource` does.
@@ -35,7 +40,7 @@ Building requires JDK 17+ (CI uses 21). There is no separate lint step.
 
 ## Modules
 
-- `junit5-formatted-source`: the published library. Compiled with `release 11`, so no newer language features or APIs (records, text blocks, `Stream.toList()`), including in its unit tests. These cover the format analyzers only and use JUnit assertions (AssertJ is available only in the other module).
+- `junit5-formatted-source`: the published library. Compiled with `release 11`, so no newer language features or APIs (records, text blocks, `Stream.toList()`), including in its unit tests. These cover internals that are easier to test directly than through the annotations, and use JUnit assertions (AssertJ is available only in the other module).
 - `junit5-formatted-source-tests`: integration tests that use the annotations as a library consumer would, from a separate JPMS module. Also holds `ProjectConventionsTest`, which checks the project conventions. Compiled for Java 17, so text blocks are fine here. It has `pom` packaging, with the compiler and surefire test goals bound explicitly.
 
 ## Architecture
