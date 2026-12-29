@@ -78,6 +78,21 @@ class FormattedSourceTestIndexedPlaceholdersTest {
         assertThat(b).isEqualTo("d");
     }
 
+    @FormattedSourceTest(format = "{1},{0},{2}", lines = "'a,',',b','c'")
+    void keepsRepeatedSeparatorsInsideConsecutiveQuotes(String a, String b, String c, TestInfo info) {
+        assertThat(a).isEqualTo(",b");
+        assertThat(b).isEqualTo("a,");
+        assertThat(c).isEqualTo("c");
+        assertThat(info.getDisplayName()).isEqualTo("'a,',',b','c'");
+    }
+
+    @FormattedSourceTest(format = "{0},{1}{2}", lines = "a,'b,c'z")
+    void treatsPartialQuotesAsTextBeforeAnAdjacentPlaceholder(String a, String b, String c) {
+        assertThat(a).isEqualTo("a,'b");
+        assertThat(b).isEqualTo("c'z");
+        assertThat(c).isNull();
+    }
+
     @FormattedSourceTest(format = "appending {0} to {1} gives {2}", quoteCharacter = '"', textBlock = """
             appending "foo" to "bar" gives "foobar"
             """)

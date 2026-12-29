@@ -73,6 +73,21 @@ class FormattedSourceTestPositionalPlaceholdersTest {
         assertThat(b).isEqualTo("c' ");
     }
 
+    @FormattedSourceTest(format = "???/?", argumentPlaceholder = "?", lines = "don't/can't")
+    void preservesApostrophesWithAdjacentPlaceholders(String a, String b, String c, String d) {
+        assertThat(a).isEqualTo("don't");
+        assertThat(b).isNull();
+        assertThat(c).isNull();
+        assertThat(d).isEqualTo("can't");
+    }
+
+    @FormattedSourceTest(format = "?,??", argumentPlaceholder = "?", lines = "a,'b,c'")
+    void keepsWholeQuotedValuesWithAdjacentPlaceholders(String a, String b, String c) {
+        assertThat(a).isEqualTo("a");
+        assertThat(b).isEqualTo("b,c");
+        assertThat(c).isNull();
+    }
+
     @FormattedSourceTest(format = "appending ? to ? gives ?", argumentPlaceholder = "?", quoteCharacter = '"', textBlock = """
             appending "foo" to "bar" gives "foobar"
             """)

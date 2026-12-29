@@ -19,7 +19,7 @@ class ArgumentsExtractor {
     private final FormattedSourceData sourceData;
     private final FormatSpecification formatSpecification;
     private final RawArgumentsProcessor rawArgumentsProcessor;
-    private final List<Pattern> quotedArgumentPatterns;
+    private final Pattern quotedArgumentPattern;
     private final char mask;
 
     ArgumentsExtractor(
@@ -29,8 +29,7 @@ class ArgumentsExtractor {
         this.sourceData = sourceData;
         this.formatSpecification = formatSpecification;
         this.rawArgumentsProcessor = rawArgumentsProcessor;
-        this.quotedArgumentPatterns = formatSpecification.quotedArgumentPatterns(
-                sourceData.getQuoteCharacter(), sourceData.isIgnoreWhitespaces());
+        this.quotedArgumentPattern = formatSpecification.quotedArgumentPattern(sourceData.getQuoteCharacter());
         // The mask must not be part of any separator in the format.
         this.mask = (char) IntStream.rangeClosed(0, Character.MAX_VALUE)
                 .filter(c -> sourceData.getFormatString().indexOf(c) < 0)
@@ -57,14 +56,24 @@ class ArgumentsExtractor {
 
     // Hide separators only inside whole quoted arguments. Keep the original offsets for extracting the values.
     private String hideQuotedValues(String line) {
-        if (quotedArgumentPatterns.size() < 2 || line.indexOf(sourceData.getQuoteCharacter()) < 0) {
+        if (formatSpecification.getArgumentsOrder().size() < 2 || line.indexOf(sourceData.getQuoteCharacter()) < 0) {
             return line;
         }
         char[] masked = line.toCharArray();
-        for (Pattern pattern : quotedArgumentPatterns) {
-            var matcher = pattern.matcher(line);
-            while (matcher.find()) {
-                Arrays.fill(masked, matcher.start(1), matcher.end(1), mask);
+        var matcher = quotedArgumentPattern.matcher(line);
+        while (matcher.find()) {
+            for (int group = 1; group <= matcher.groupCount(); group++) {
+                int start = matcher.start(group);
+                if (start < 0) {
+                    continue;
+                }
+                int end = matcher.end(group);
+                // Consume padded pairs even when their contents must remain visible.
+                if (sourceData.isIgnoreWhitespaces()
+                        || formatSpecification.hasNoPadding(line, group, start - 1, end + 1)) {
+                    Arrays.fill(masked, start, end, mask);
+                }
+                break;
             }
         }
         return new String(masked);

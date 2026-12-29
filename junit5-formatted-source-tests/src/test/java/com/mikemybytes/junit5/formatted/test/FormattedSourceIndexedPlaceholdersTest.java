@@ -89,6 +89,22 @@ class FormattedSourceIndexedPlaceholdersTest {
         assertThat(b).isEqualTo("c' aloud");
     }
 
+    @ParameterizedTest
+    @FormattedSource(format = "{0},{1}={2}", lines = {"'a,','=b'=c", "'a,'  ,   '=b'=c"})
+    void distinguishesTheClosingQuoteFromTheNextOpeningQuote(String a, String b, String c) {
+        assertThat(a).isEqualTo("a,");
+        assertThat(b).isEqualTo("=b");
+        assertThat(c).isEqualTo("c");
+    }
+
+    @ParameterizedTest
+    @FormattedSource(format = "{0},{1}={2}", lines = "'a,'  ,   '=b'=c", ignoreLeadingAndTrailingWhitespace = false)
+    void keepsPaddedQuotesWhenTrimmingIsDisabled(String a, String b, String c) {
+        assertThat(a).isEqualTo("'a,'  ");
+        assertThat(b).isEqualTo("   '=b'");
+        assertThat(c).isEqualTo("c");
+    }
+
     @ParameterizedTest(name = "appending {0} to {1} gives {2}")
     @FormattedSource(format = "appending {0} to {1} gives {2}", quoteCharacter = '"', textBlock = """
             appending "foo" to "bar" gives "foobar"
