@@ -176,6 +176,10 @@ with Java 11+.
 ./mvnw clean install
 ```
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+
 ### License
 
 The project is distributed under the [MIT license](LICENSE.md).

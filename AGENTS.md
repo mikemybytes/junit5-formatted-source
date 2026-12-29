@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents working with code in this repository.
+This file provides guidance to contributors and AI coding agents working with code in this repository.
 
 ## Before opening a pull request
 
