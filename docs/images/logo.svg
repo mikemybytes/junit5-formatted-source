@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="FormattedSource logo">
+  <rect width="128" height="128" fill="#14201b"/>
+  <g transform="translate(12.5 15.25)">
+    <path d="M10 8.5H85V20.0H21.5V40.25H41.5V51.75H21.5V89H10Z" fill="#f1f5f2"/>
+    <path d="M74.5 41C74.5 56 88.75 59.5 88.25 72C87.75 84.5 74 86 60.5 81" fill="none" stroke="#f1f5f2" stroke-width="11.25"/>
+    <path d="M29.8 69.4L48.3 89.6L84.1 34.5L70.4 34.5L46.7 70.9L38.2 61.6Z" fill="#4cc98a"/>
+  </g>
+</svg>

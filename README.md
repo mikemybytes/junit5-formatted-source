@@ -1,3 +1,5 @@
+![FormattedSource: Parameterized JUnit tests in your own words](docs/images/readme-banner.png)
+
 # JUnit 5 FormattedSource
 
 ![](https://img.shields.io/github/license/mikemybytes/junit5-formatted-source)
