@@ -29,7 +29,11 @@ class ArgumentsExtractor {
     Arguments extract(String line) {
         var formatMatcher = formatSpecification.getPattern().matcher(line);
 
-        require(formatMatcher.matches(), "Input does not match the expected format");
+        require(
+                formatMatcher.matches(),
+                () -> "Input does not match the expected format. Line: '" + line
+                        + "'. Format: '" + sourceData.getFormatString() + "'."
+        );
 
         List<String> args = formatSpecification.getArgumentsOrder().stream()
                 .map(argIndex -> new ArgumentIndexMatcher(argIndex, new FormatArgumentMatcherGroup(argIndex)))
