@@ -67,6 +67,44 @@ class FormattedSourceIndexedPlaceholdersTest {
         assertThat(c).isEqualTo("xyz");
     }
 
+    @ParameterizedTest
+    @FormattedSource(format = "from {1} - {0} - {2} end", lines = "from 'a - b' - 'c - d' - 'e - f' end")
+    void keepsSeparatorsInQuotedArgumentsInAnyOrder(String a, String b, String c) {
+        assertThat(a).isEqualTo("c - d");
+        assertThat(b).isEqualTo("a - b");
+        assertThat(c).isEqualTo("e - f");
+    }
+
+    @ParameterizedTest
+    @FormattedSource(format = "{0} - {1}", lines = "it's - Tom's - turn")
+    void keepsApostrophesInUnquotedArguments(String a, String b) {
+        assertThat(a).isEqualTo("it's - Tom's");
+        assertThat(b).isEqualTo("turn");
+    }
+
+    @ParameterizedTest
+    @FormattedSource(format = "{0} - {1}", lines = "a - read 'b - c' aloud")
+    void treatsQuotesInsideAnUnquotedArgumentAsText(String a, String b) {
+        assertThat(a).isEqualTo("a - read 'b");
+        assertThat(b).isEqualTo("c' aloud");
+    }
+
+    @ParameterizedTest
+    @FormattedSource(format = "{0},{1}={2}", lines = {"'a,','=b'=c", "'a,'  ,   '=b'=c"})
+    void distinguishesTheClosingQuoteFromTheNextOpeningQuote(String a, String b, String c) {
+        assertThat(a).isEqualTo("a,");
+        assertThat(b).isEqualTo("=b");
+        assertThat(c).isEqualTo("c");
+    }
+
+    @ParameterizedTest
+    @FormattedSource(format = "{0},{1}={2}", lines = "'a,'  ,   '=b'=c", ignoreLeadingAndTrailingWhitespace = false)
+    void keepsPaddedQuotesWhenTrimmingIsDisabled(String a, String b, String c) {
+        assertThat(a).isEqualTo("'a,'  ");
+        assertThat(b).isEqualTo("   '=b'");
+        assertThat(c).isEqualTo("c");
+    }
+
     @ParameterizedTest(name = "appending {0} to {1} gives {2}")
     @FormattedSource(format = "appending {0} to {1} gives {2}", quoteCharacter = '"', textBlock = """
             appending "foo" to "bar" gives "foobar"

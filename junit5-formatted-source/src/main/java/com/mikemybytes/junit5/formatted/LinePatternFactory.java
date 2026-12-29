@@ -12,13 +12,13 @@ class LinePatternFactory {
     }
 
     /**
-     * Creates {@link Pattern} that could be used to extract argument values out of the given input line.
+     * Creates a {@link FormatSpecification} for extracting argument values from an input line.
      *
      * @param formatString                       Format string as defined in one of the annotations
      * @param matchingFormatArgumentPlaceholders {@link MatchResult} of the argument placeholders in the format string
      * @param formatArgumentsOrder               the order of arguments represented as the order of their indexes
      */
-    static Pattern create(
+    static FormatSpecification create(
             String formatString,
             List<MatchResult> matchingFormatArgumentPlaceholders,
             List<Integer> formatArgumentsOrder) {
@@ -36,7 +36,7 @@ class LinePatternFactory {
             }
         }
 
-        return Pattern.compile(lineRegex.toString());
+        return new FormatSpecification(Pattern.compile(lineRegex.toString()), formatArgumentsOrder, textParts);
     }
 
     private static List<String> tokenize(String formatString, List<MatchResult> matchingFormatArgumentPlaceholders) {

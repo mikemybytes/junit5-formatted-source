@@ -50,14 +50,14 @@ The public API is two annotations, `@FormattedSource` (a plain argument source t
 1. `FormattedSourceData.from(annotation)` normalizes either annotation into a common value object.
 2. `FormatAnalyzers.from(data)` picks a `FormatAnalyzer`: indexed (`{0}`, `{1}`; the default) or positional (when `argumentPlaceholder` is set).
 3. The analyzer validates the format against the method's parameter count and turns it into a regex with one named group per argument.
-4. `ArgumentsExtractor` matches each line against that regex and post-processes the values: strip whitespace, unquoted empty to `null`, unquote, `nullValues`, `emptyValue`. The order of these steps matters.
+4. `ArgumentsExtractor` hides the contents of whole quoted arguments when matching the line against that regex. It uses the original line for the values, then strips whitespace, converts unquoted empty values to `null`, removes quotes and applies `nullValues` and `emptyValue` in that order.
 5. `RawArgumentsProcessor` is the only difference between the two providers: `passThrough()` for `@FormattedSource`, `testCaseName()` for `@FormattedSourceTest`. The latter wraps the first argument in JUnit's `Named` with the whole input line, which `@ParameterizedTest(name = "{0}")` then displays.
 
 Behaviour that is easy to miss:
 
 - With indexed placeholders, a format with n arguments must use each of `{0}` to `{n-1}` exactly once, in any order. Gaps and repeats are rejected.
 - A test method may have more parameters than the format has arguments, so that JUnit can inject extras such as `TestInfo`.
-- Argument groups are greedy (`.*`), so a line whose values contain the separator text may split in an unexpected place.
+- Keep the single-line semantics of `.*`. Protect separators inside whole quoted values and retain greedy matching for any extra separators outside them.
 - `nullValues` applies to quoted values too.
 - Quotes are removed only if they are the first and last characters of the value. With `ignoreLeadingAndTrailingWhitespace = false`, whitespace around a quoted value therefore keeps its quotes in place.
 

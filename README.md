@@ -67,6 +67,7 @@ Java module name: `com.mikemybytes.junit5.formatted` ([descriptor](junit5-format
 ## User Guide
 
 Details and usage examples can be found in the project's [User Guide](docs/user-guide.md).
+[Quote each value that contains separator text](docs/user-guide.md#quoting-argument-values) to avoid ambiguous splits.
 
 ## Yet another argument source?
 
