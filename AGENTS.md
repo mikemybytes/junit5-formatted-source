@@ -53,7 +53,6 @@ Behaviour that is easy to miss:
 - With indexed placeholders, a format with n arguments must use each of `{0}` to `{n-1}` exactly once, in any order. Gaps and repeats are rejected.
 - A test method may have more parameters than the format has arguments, so that JUnit can inject extras such as `TestInfo`.
 - Argument groups are greedy (`.*`), so a line whose values contain the separator text may split in an unexpected place.
-- Only one of `lines` and `textBlock` should be provided. This isn't validated: if both are set, `lines` is ignored.
 - `nullValues` applies to quoted values too.
 - Quotes are removed only if they are the first and last characters of the value. With `ignoreLeadingAndTrailingWhitespace = false`, whitespace around a quoted value therefore keeps its quotes in place.
 

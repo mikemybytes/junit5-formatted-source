@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class FormattedSourceDataTest {
 
     @Test
-    void shouldRejectFormattedSourceWithBothLinesAndTextBlock() throws Exception {
+    void rejectsFormattedSourceWithBothLinesAndTextBlock() throws Exception {
         FormattedSource annotation = getAnnotation("formattedSource", FormattedSource.class);
 
         var exception = assertThrows(IllegalArgumentException.class, () -> FormattedSourceData.from(annotation));
@@ -22,7 +22,7 @@ class FormattedSourceDataTest {
     }
 
     @Test
-    void shouldRejectFormattedSourceTestWithBothLinesAndTextBlock() throws Exception {
+    void rejectsFormattedSourceTestWithBothLinesAndTextBlock() throws Exception {
         FormattedSourceTest annotation = getAnnotation("formattedSourceTest", FormattedSourceTest.class);
 
         var exception = assertThrows(IllegalArgumentException.class, () -> FormattedSourceData.from(annotation));
