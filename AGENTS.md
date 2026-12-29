@@ -1,11 +1,16 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents working with code in this repository.
+This file provides guidance to contributors and AI coding agents working with code in this repository.
+
+## Before opening a pull request
+
+- Run the full build with `./mvnw clean verify` and make sure it passes. CI runs the same build, including the checks of the project conventions.
+- Update every part of this file that your change makes outdated, in the same pull request. Do the same for `README.md` and `docs/user-guide.md` when the change affects users.
 
 ## Design principles
 
 - **Familiar to JUnit users.** This library is an extension of JUnit, and should feel as close as possible to its standard annotations. When in doubt about naming, defaults or behaviour, do what JUnit's `@CsvSource` does.
-- **No external dependencies.** JUnit is the only dependency the library may have; don't add others to the `junit5-formatted-source` module. Test-only libraries such as AssertJ belong in `junit5-formatted-source-tests`.
+- **No external dependencies.** JUnit is the only dependency the library may have; don't add others to the `junit5-formatted-source` module (the build rejects them, whatever their scope). Test-only libraries such as AssertJ belong in `junit5-formatted-source-tests`.
 - **Readability first.** Test cases should read like a specification. The input line doubles as the test case name.
 - **Support the oldest practical versions.** Java 11 and JUnit 5.8.0 are compatibility promises to users, not leftovers. `junit.jupiter.version` is deliberately pinned to the oldest supported version (Dependabot ignores it): don't bump it or use newer JUnit APIs.
 - **Small public API.** Only the two annotations are public. Keep new classes package-private.
@@ -35,8 +40,8 @@ Building requires JDK 17+ (CI uses 21). There is no separate lint step.
 
 ## Modules
 
-- `junit5-formatted-source`: the published library. Compiled with `release 11`, so no newer language features or APIs (records, text blocks, `Stream.toList()`), including in its unit tests. These cover the format analyzers only and use JUnit assertions (AssertJ is available only in the other module).
-- `junit5-formatted-source-tests`: integration tests that use the annotations as a library consumer would, from a separate JPMS module. Compiled for Java 17, so text blocks are fine here. It has `pom` packaging, with the compiler and surefire test goals bound explicitly.
+- `junit5-formatted-source`: the published library. Compiled with `release 11`, so no newer language features or APIs (records, text blocks, `Stream.toList()`), including in its unit tests. These cover internals that are easier to test directly than through the annotations, and use JUnit assertions (AssertJ is available only in the other module).
+- `junit5-formatted-source-tests`: integration tests that use the annotations as a library consumer would, from a separate JPMS module. Also holds `ProjectConventionsTest`, which checks the project conventions. Compiled for Java 17, so text blocks are fine here. It has `pom` packaging, with the compiler and surefire test goals bound explicitly.
 
 ## Architecture
 
@@ -58,10 +63,13 @@ Behaviour that is easy to miss:
 
 ## Conventions
 
+`ProjectConventionsTest` (in `junit5-formatted-source-tests`) enforces some of these conventions, and its failure messages explain the reasons. A passing build doesn't mean that all of them are followed. When a convention changes, update the test and this file together. Never weaken a rule just to make the build pass.
+
 - The two annotations must keep identical attributes. Adding or changing one means updating both annotations (with Javadoc), both `FormattedSourceData.from` overloads, the integration tests and `docs/user-guide.md`.
 - New attributes need a default that preserves existing behaviour, stated in the Javadoc.
 - JPMS support is part of the product. Keep the module name `com.mikemybytes.junit5.formatted` stable, and update `module-info.java` when packages change.
 - Use `Preconditions.require` with a message for user errors (`IllegalArgumentException`), and without one for internal checks (`IllegalStateException`).
 - Integration tests come in four parallel classes: each annotation × indexed/positional placeholders. Cover new behaviour in all that apply.
+- Test names state how the system works, not how it should work, so they never start with `should`: `supportsEmptyValues`, not `shouldSupportEmptyValues`.
 - Quote characters intentionally can't be escaped; users pick another `quoteCharacter` instead. Braces in the format string can't currently be escaped either; the alternative is `argumentPlaceholder`.
 - Commit messages follow Conventional Commits (`fix:`, `docs:`, `chore:`, `build:`, ...); JReleaser generates the release changelog from them. If there is a related issue, put its number after the type: `feat: #25 Support positional argument placeholders`.

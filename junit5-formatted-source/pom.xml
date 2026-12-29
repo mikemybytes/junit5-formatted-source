@@ -30,6 +30,35 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-junit-only</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <bannedDependencies>
+                                    <message>JUnit is the only dependency this module may have. Test-only libraries belong in junit5-formatted-source-tests.</message>
+                                    <excludes>
+                                        <exclude>*</exclude>
+                                    </excludes>
+                                    <includes>
+                                        <include>org.junit.jupiter</include>
+                                        <include>org.junit.platform</include>
+                                        <!-- transitive dependencies of JUnit -->
+                                        <include>org.opentest4j</include>
+                                        <include>org.apiguardian</include>
+                                    </includes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <!-- give up on unit testing using module path (IDE <> mvn compatibility...) -->
                 <configuration combine.self="append">
