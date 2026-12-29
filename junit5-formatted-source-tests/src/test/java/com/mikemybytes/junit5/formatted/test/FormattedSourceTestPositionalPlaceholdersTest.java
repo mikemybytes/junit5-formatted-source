@@ -59,6 +59,20 @@ class FormattedSourceTestPositionalPlaceholdersTest {
         assertThat(c).isEqualTo("xyz");
     }
 
+    @FormattedSourceTest(format = "? - ? - ?", argumentPlaceholder = "?", lines = "don't - 'a - b' - stop")
+    void keepsTheSeparatorInTheQuotedMiddleArgument(String a, String b, String c) {
+        assertThat(a).isEqualTo("don't");
+        assertThat(b).isEqualTo("a - b");
+        assertThat(c).isEqualTo("stop");
+    }
+
+    @FormattedSourceTest(format = "? - ?", argumentPlaceholder = "?", ignoreLeadingAndTrailingWhitespace = false,
+            lines = "a -  'b - c' ")
+    void treatsPaddingAsPartOfTheValueWhenTrimmingIsDisabled(String a, String b) {
+        assertThat(a).isEqualTo("a -  'b");
+        assertThat(b).isEqualTo("c' ");
+    }
+
     @FormattedSourceTest(format = "appending ? to ? gives ?", argumentPlaceholder = "?", quoteCharacter = '"', textBlock = """
             appending "foo" to "bar" gives "foobar"
             """)

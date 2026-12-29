@@ -67,6 +67,14 @@ class FormattedSourcePositionalPlaceholdersTest {
         assertThat(c).isEqualTo("xyz");
     }
 
+    @ParameterizedTest
+    @FormattedSource(format = "<X> + <X>", argumentPlaceholder = "<X>", quoteCharacter = '*',
+            lines = "a +   *b + c*  ")
+    void keepsTheSeparatorInsideCustomQuotes(String a, String b) {
+        assertThat(a).isEqualTo("a");
+        assertThat(b).isEqualTo("b + c");
+    }
+
     @ParameterizedTest(name = "appending {0} to {1} gives {2}")
     @FormattedSource(format = "appending ? to ? gives ?", argumentPlaceholder = "?", quoteCharacter = '"', textBlock = """
             appending "foo" to "bar" gives "foobar"

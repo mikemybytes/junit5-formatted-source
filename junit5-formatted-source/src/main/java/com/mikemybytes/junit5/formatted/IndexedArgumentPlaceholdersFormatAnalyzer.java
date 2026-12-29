@@ -26,9 +26,7 @@ class IndexedArgumentPlaceholdersFormatAnalyzer implements FormatAnalyzer {
         List<MatchResult> matchResults = matchFormatArgumentPlaceholders(formatString);
 
         List<Integer> formatArgumentsOrder = extractTemplateArguments(matchResults, methodParameterCount);
-        Pattern linePattern = LinePatternFactory.create(formatString, matchResults, formatArgumentsOrder);
-
-        return new FormatSpecification(linePattern, formatArgumentsOrder);
+        return LinePatternFactory.create(formatString, matchResults, formatArgumentsOrder);
     }
 
     private List<MatchResult> matchFormatArgumentPlaceholders(String formatString) {

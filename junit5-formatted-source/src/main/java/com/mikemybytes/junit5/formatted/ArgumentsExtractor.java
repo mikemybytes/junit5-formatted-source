@@ -2,9 +2,12 @@ package com.mikemybytes.junit5.formatted;
 
 import org.junit.jupiter.params.provider.Arguments;
 
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static com.mikemybytes.junit5.formatted.Preconditions.require;
 
@@ -16,6 +19,8 @@ class ArgumentsExtractor {
     private final FormattedSourceData sourceData;
     private final FormatSpecification formatSpecification;
     private final RawArgumentsProcessor rawArgumentsProcessor;
+    private final List<Pattern> quotedArgumentPatterns;
+    private final char mask;
 
     ArgumentsExtractor(
             FormattedSourceData sourceData,
@@ -24,23 +29,45 @@ class ArgumentsExtractor {
         this.sourceData = sourceData;
         this.formatSpecification = formatSpecification;
         this.rawArgumentsProcessor = rawArgumentsProcessor;
+        this.quotedArgumentPatterns = formatSpecification.quotedArgumentPatterns(
+                sourceData.getQuoteCharacter(), sourceData.isIgnoreWhitespaces());
+        // The mask must not be part of any separator in the format.
+        this.mask = (char) IntStream.rangeClosed(0, Character.MAX_VALUE)
+                .filter(c -> sourceData.getFormatString().indexOf(c) < 0)
+                .findFirst().orElseThrow();
     }
 
     Arguments extract(String line) {
-        var formatMatcher = formatSpecification.getPattern().matcher(line);
+        var formatMatcher = formatSpecification.getPattern().matcher(hideQuotedValues(line));
 
         require(formatMatcher.matches(), "Input does not match the expected format");
 
         List<String> args = formatSpecification.getArgumentsOrder().stream()
                 .map(argIndex -> new ArgumentIndexMatcher(argIndex, new FormatArgumentMatcherGroup(argIndex)))
                 .sorted(Comparator.comparing(ArgumentIndexMatcher::getIndex))
-                .map(aim -> formatMatcher.group(aim.getMatcherGroup().getName()))
+                .map(aim -> aim.getMatcherGroup().getName())
+                .map(name -> line.substring(formatMatcher.start(name), formatMatcher.end(name)))
                 .map(this::processArgumentValue)
                 .collect(Collectors.toList());
 
         List<Object> processedArgs = rawArgumentsProcessor.apply(line, args);
 
         return Arguments.of(processedArgs.toArray());
+    }
+
+    // Hide separators only inside whole quoted arguments. Keep the original offsets for extracting the values.
+    private String hideQuotedValues(String line) {
+        if (quotedArgumentPatterns.size() < 2 || line.indexOf(sourceData.getQuoteCharacter()) < 0) {
+            return line;
+        }
+        char[] masked = line.toCharArray();
+        for (Pattern pattern : quotedArgumentPatterns) {
+            var matcher = pattern.matcher(line);
+            while (matcher.find()) {
+                Arrays.fill(masked, matcher.start(1), matcher.end(1), mask);
+            }
+        }
+        return new String(masked);
     }
 
     private String processArgumentValue(String rawValue) {

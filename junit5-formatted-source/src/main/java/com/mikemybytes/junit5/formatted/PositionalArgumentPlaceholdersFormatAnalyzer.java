@@ -34,9 +34,7 @@ class PositionalArgumentPlaceholdersFormatAnalyzer implements FormatAnalyzer {
                 .boxed()
                 .collect(Collectors.toList());
 
-        Pattern linePattern = LinePatternFactory.create(formatString, matchResults, formatArgumentsOrder);
-
-        return new FormatSpecification(linePattern, formatArgumentsOrder);
+        return LinePatternFactory.create(formatString, matchResults, formatArgumentsOrder);
     }
 
     private List<MatchResult> matchFormatArgumentPlaceholders(String formatString) {

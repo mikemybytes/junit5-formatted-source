@@ -59,6 +59,25 @@ class FormattedSourceTestIndexedPlaceholdersTest {
         assertThat(c).isEqualTo("xyz");
     }
 
+    @FormattedSourceTest(format = "{0} - {1}", lines = "a - 'b - c'")
+    void keepsTheSeparatorInTheQuotedValue(String a, String b, TestInfo info) {
+        assertThat(a).isEqualTo("a");
+        assertThat(b).isEqualTo("b - c");
+        assertThat(info.getDisplayName()).isEqualTo("a - 'b - c'");
+    }
+
+    @FormattedSourceTest(format = "{0} - {1}", lines = "a - b - c")
+    void splitsUnquotedArgumentsAtTheLastSeparator(String a, String b) {
+        assertThat(a).isEqualTo("a - b");
+        assertThat(b).isEqualTo("c");
+    }
+
+    @FormattedSourceTest(format = "{0} - {1}", lines = "'a - b' - c - d")
+    void keepsGreedyMatchingOutsideQuotes(String a, String b) {
+        assertThat(a).isEqualTo("'a - b' - c");
+        assertThat(b).isEqualTo("d");
+    }
+
     @FormattedSourceTest(format = "appending {0} to {1} gives {2}", quoteCharacter = '"', textBlock = """
             appending "foo" to "bar" gives "foobar"
             """)

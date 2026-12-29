@@ -175,6 +175,19 @@ You can change the character used for quoting using `quoteCharacter` parameter:
 void verifySomething(String str, int num) { .. }
 ```
 
+When an argument contains separator text, quote the whole value. The following examples use `format = "{0} - {1}"`.
+
+| Input line | First argument | Second argument |
+| --- | --- | --- |
+| `a - 'b - c'` | `a` | `b - c` |
+| `'a - b' - c` | `a - b` | `c` |
+| `a - b - c` | `a - b` | `c` |
+| `'a - b' - c - d` | `'a - b' - c` | `d` |
+| `'a - b' - 'c - d'` | `a - b` | `c - d` |
+
+Separators outside the quoted values still match greedily. If both values contain the separator, quote both to
+make the split unambiguous. Each input line must still contain a single test case.
+
 ### Additional whitespaces
 
 By default, leading and trailing whitespaces will be removed from the argument value. This allows us to improve the readability by visually aligning multiple test cases:
