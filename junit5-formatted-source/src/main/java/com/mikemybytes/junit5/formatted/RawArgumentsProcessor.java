@@ -24,7 +24,10 @@ interface RawArgumentsProcessor extends BiFunction<String, List<String>, List<Ob
      */
     static RawArgumentsProcessor testCaseName() {
         return (rawInput, rawArguments) -> {
-            Preconditions.require(!rawArguments.isEmpty());
+            Preconditions.require(
+                    !rawArguments.isEmpty(),
+                    "Format must contain at least one argument placeholder"
+            );
 
             List<Object> namedArgs = new ArrayList<>(rawArguments);
             namedArgs.set(0, Named.of(rawInput, namedArgs.get(0)));
