@@ -31,8 +31,8 @@ class ArgumentsExtractor {
 
         require(
                 formatMatcher.matches(),
-                () -> "Input does not match the expected format. Line: '" + line
-                        + "'. Format: '" + sourceData.getFormatString() + "'."
+                () -> "Line '" + line
+                        + "' does not match the expected format '" + sourceData.getFormatString() + "'"
         );
 
         List<String> args = formatSpecification.getArgumentsOrder().stream()

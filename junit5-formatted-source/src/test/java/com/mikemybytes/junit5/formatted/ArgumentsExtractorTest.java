@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.annotation.Annotation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -28,8 +27,8 @@ class ArgumentsExtractorTest {
         );
 
         String message = exception.getMessage();
-        assertTrue(message.contains("nope"), () -> "Message was: " + message);
-        assertTrue(message.contains("{0} - {1}"), () -> "Message was: " + message);
+        assertTrue(message.contains("nope"), () -> "The error message does not contain input line. Message: '" + message + "'");
+        assertTrue(message.contains("{0} - {1}"), () -> "The error message does not contain format. Message: '" + message + "'");
     }
 
     private static <A extends Annotation> A getAnnotation(String methodName, Class<A> type) throws Exception {
