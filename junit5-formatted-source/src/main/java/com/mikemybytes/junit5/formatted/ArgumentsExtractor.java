@@ -26,6 +26,12 @@ class ArgumentsExtractor {
         this.rawArgumentsProcessor = rawArgumentsProcessor;
     }
 
+    boolean isCommentLine(String line) {
+        return sourceData.isTextBlock()
+                && line.startsWith("#")
+                && !formatSpecification.getPattern().matcher(line).matches();
+    }
+
     Arguments extract(String line) {
         var formatMatcher = formatSpecification.getPattern().matcher(line);
 

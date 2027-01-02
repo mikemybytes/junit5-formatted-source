@@ -133,4 +133,30 @@ class FormattedSourceTestIndexedPlaceholdersTest {
         assertThat(a).isEqualTo("EMPTY");
     }
 
+    @FormattedSourceTest(format = "{0} - {1}", textBlock = """
+            # comment
+            a - b
+            # another comment
+            """)
+    void ignoresCommentLinesInTextBlock(String a, String b) {
+        assertThat(a).isEqualTo("a");
+        assertThat(b).isEqualTo("b");
+    }
+
+    @FormattedSourceTest(format = "{0} - {1}", textBlock = """
+            #a - b
+            """)
+    void supportsArgumentsStartingWithHashInTextBlock(String a, String b) {
+        assertThat(a).isEqualTo("#a");
+        assertThat(b).isEqualTo("b");
+    }
+
+    @FormattedSourceTest(format = "# {0} - {1}", textBlock = """
+            # a - b
+            """)
+    void supportsFormatStartingWithHashInTextBlock(String a, String b) {
+        assertThat(a).isEqualTo("a");
+        assertThat(b).isEqualTo("b");
+    }
+
 }

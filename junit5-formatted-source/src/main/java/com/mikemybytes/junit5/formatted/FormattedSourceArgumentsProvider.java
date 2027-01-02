@@ -31,6 +31,7 @@ class FormattedSourceArgumentsProvider implements ArgumentsProvider, AnnotationC
                 .analyze(sourceData.getFormatString(), expectedParameterCount);
         var argumentsExtractor = new ArgumentsExtractor(sourceData, specification, RawArgumentsProcessor.passThrough());
         return sourceData.getLines().stream()
+                .filter(line -> !argumentsExtractor.isCommentLine(line))
                 .map(argumentsExtractor::extract);
     }
 
