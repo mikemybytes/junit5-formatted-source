@@ -60,6 +60,9 @@ public @interface FormattedSource {
      * The quote character that could be used to separate argument's value from the rest of the input.
      * As there's no escaping support, a different quote character should be chosen in case of a conflict.
      *
+     * <p>Quote characters are removed only when they surround the whole value. A value consisting of a single quote
+     * character is passed as is.</p>
+     *
      * <p>Defaults to a single quote ({@code '}).</p>
      *
      * @return Arguments quote character.
